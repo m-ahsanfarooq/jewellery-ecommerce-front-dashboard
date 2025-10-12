@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 import '../models/product.dart';
+import '../models/cart_item.dart';
 import '../viewmodels/category_section_view_model.dart';
 
 class CategorySection extends StatelessWidget {
   final String title;
   final List<Product> products;
-  final void Function(Product) addToCart;
+  final void Function(CartItem) addToCart;
   final VoidCallback onViewAll;
 
   const CategorySection({
@@ -46,7 +47,7 @@ class CategorySection extends StatelessWidget {
                   TextButton(
                     onPressed: viewModel.onViewAllPressed,
                     style: TextButton.styleFrom(
-                      foregroundColor: Colors.amber.shade700,
+                      foregroundColor: Colors.black,//Colors.amber.shade700,
                       textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     child: const Text('View All'),
@@ -60,7 +61,7 @@ class CategorySection extends StatelessWidget {
                 crossAxisCount: 4,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 16,
-                childAspectRatio: 1.6,
+                childAspectRatio: 1.2,
                 children: viewModel.products.map((product) {
                   return MouseRegion(
                     cursor: SystemMouseCursors.click,
@@ -98,21 +99,56 @@ class CategorySection extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(product.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: 4),
+                                  // Size selection chips
+                                  Row(
+                                    children: [
+                                      const Text('Size:', style: TextStyle(fontSize: 13)),
+                                      const SizedBox(width: 8),
+                                      ...['S', 'M', 'L', 'XL'].map((size) => Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                                        child: ChoiceChip(
+                                          label: Text(size),
+                                          selected: viewModel.getSelectedSize(product) == size,
+                                          onSelected: (selected) {
+                                            if (selected) viewModel.setSelectedSize(product, size);
+                                          },
+                                          selectedColor:Color.fromRGBO(239, 200, 179, 1),  //Colors.amber.shade700,
+                                          backgroundColor: Colors.grey[200],
+                                          labelStyle: TextStyle(
+                                            color: viewModel.getSelectedSize(product) == size ? Colors.white : Colors.black,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      )),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text('PKR ${product.price.toStringAsFixed(0)}', style: const TextStyle(color: Colors.grey, fontSize: 13)),
-                                      ElevatedButton(
-                                        onPressed: () => viewModel.onAddToCart(product),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.amber.shade700,
-                                          foregroundColor: Colors.white,
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                          elevation: 4,
+                                      Text('PKR ${product.price.toStringAsFixed(0)}', style: const TextStyle(color: Colors.black, fontSize: 14)),
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color:Color.fromRGBO(239, 200, 179, 1),  //Colors.amber,
+                                          borderRadius: BorderRadius.circular(8),
                                         ),
-                                        child: const Text('Add to Cart', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                        child: IconButton(
+                                          icon: const Icon(Icons.add_shopping_cart, color: Colors.black),
+                                          onPressed: () => viewModel.onAddToCart(product),
+                                          splashRadius: 20,
+                                        ),
                                       ),
+                                      // ElevatedButton(
+                                      //   onPressed: () => viewModel.onAddToCart(product),
+                                      //   style: ElevatedButton.styleFrom(
+                                      //     backgroundColor: Colors.amber.shade700,
+                                      //     foregroundColor: Colors.white,
+                                      //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      //     elevation: 4,
+                                      //   ),
+                                      //   child: const Text('Add to Cart', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                      // ),
                                     ],
                                   ),
                                 ],
